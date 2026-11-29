@@ -5689,20 +5689,8 @@ select.ctrl:focus, input.ctrl:focus { border-color: var(--border-focus); }
         </div><!-- /clinical outcome workflow -->
 
       <!-- Staff Involvement -->
-      <div id="de-bridge-wrap" data-de-progressive="true" style="display:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:12px;">
+      <div id="de-asa-staff-wrap" data-de-progressive="true" style="display:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:12px;">
         <div class="de-step-title"><span class="de-step-num">2</span>Intervention / Staff Involvement</div>
-
-        <div id="de-bridge-required-wrap" style="margin-bottom:6px;">
-          <label class="form-label">Was the client taken to the Bridge after all ASA interventions were attempted on the floor?<span class="req-star">*</span></label>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-            <button class="ds-pill" onclick="deSetYN('bridgeContacted','yes','de-bridge')" id="de-bridge-yes">Taken to the Bridge</button>
-            <button class="ds-pill" onclick="deSetYN('bridgeContacted','no','de-bridge')" id="de-bridge-no">Not Taken to the Bridge</button>
-          </div>
-          <div id="de-bridge-reason-wrap" style="display:none;">
-            <label class="form-label">Why Was the Client Not Taken to the Bridge?<span class="req-star">*</span></label>
-            <textarea class="form-textarea" id="de-bridge-reason" rows="2" placeholder="Explain why the client was not taken to the Bridge after ASA interventions were attempted on the floor…" oninput="deState.bridgeNotContactedReason=this.value;deRenderOutput()" style="min-height:55px;"></textarea>
-          </div>
-        </div>
 
         <div id="de-staff-wrap" style="margin-top:10px;">
           <div id="de-staff-required-wrap">
@@ -5964,10 +5952,9 @@ select.ctrl:focus, input.ctrl:focus { border-color: var(--border-focus); }
   <div style="background:white;border-radius:10px;padding:28px 32px;max-width:440px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.2)">
     <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:10px">Who to Contact During ASA - Clinical Staff</div>
     <div style="font-size:13px;color:var(--text-secondary);line-height:1.7;margin-bottom:18px">
-      <div style="margin-bottom:10px;"><strong style="color:var(--text)">1. The Bridge</strong><br>Call The Bridge first.</div>
-      <div style="margin-bottom:10px;"><strong style="color:var(--text)">2. Counselor</strong><br>If The Bridge is unavailable, notify the client's counselor.</div>
-      <div style="margin-bottom:10px;"><strong style="color:var(--text)">3. CDCA</strong><br>If neither is available, contact a CDCA to respond.</div>
-      <div><strong style="color:var(--text)">4. Clinical Supervisor</strong><br>If no clinical staff members are available during first shift, contact the Clinical Supervisor.</div>
+      <div style="margin-bottom:10px;"><strong style="color:var(--text)">1. Counselor</strong><br>Notify the client's counselor.</div>
+      <div style="margin-bottom:10px;"><strong style="color:var(--text)">2. CDCA</strong><br>If the counselor is unavailable, contact a CDCA to respond.</div>
+      <div><strong style="color:var(--text)">3. Clinical Supervisor</strong><br>If no clinical staff members are available during first shift, contact the Clinical Supervisor.</div>
       <div style="margin-top:14px;font-weight:600;color:var(--text);">A clinical staff member should be involved with all ASAs on first or second shift, when available.</div>
     </div>
     <div style="display:flex;justify-content:flex-end">
@@ -12998,7 +12985,7 @@ let deState = {
   clientName: '', dischargeDate: deTodayLocal(), departureTime: '', unit: '', eventType: '', housingReason: '', housingStaffInvolved: '', housingClinicalPlan: '', housingClinicalInformed: '', dischargeType: '', dischargeSubtype: '',
   outcomeCompleted1: '', outcomeContinuedTreatment: '', outcomeExternalBarrier: '',
   unsuccessfulReason: '', adminDirectorApproved: '', adminDirectorNoReason: '', neutralReason: '', neutralSupervisor: '', transitionCalendar: '', transitionCalendarOpened: false, transitionCalendarNoReason: '', plannedCalendarConfirmed: '', 
-  bridgeContacted: '', bridgeNotContactedReason: '', staffInvolved: '', staffNone: false, otherStaffInvolved: '',
+  staffInvolved: '', staffNone: false, otherStaffInvolved: '',
   destination: '', destinationUnknown: false, resourceSheetProvided: '', resourceSheetReason: '', forwardingInfo: '', forwardingNone: false,
   medsReceived: '', medsNotReceivedReason: '',
   propertyReceived: '', phoneReceived: '', woodhavenPropertyCollected: '', paperworkSigned: '', phoneCallMade: '',
@@ -13009,7 +12996,7 @@ let deState = {
   additionalInfo: ''
 };
 
-const DE_YN_FIELDS = ['bridgeContacted','resourceSheetProvided','medsReceived','housingClinicalInformed',
+const DE_YN_FIELDS = ['resourceSheetProvided','medsReceived','housingClinicalInformed',
   'woodhavenPropertyCollected','paperworkSigned','phoneCallMade','onProbation','poNotified','outpatientOffered','roomCleanedSearched'];
 
 const RES_UNITS = ['5th Floor','6th Floor','8th Floor'];
@@ -13018,7 +13005,7 @@ const PHP_UNITS = ["Men's PHP","Women's PHP"];
 const DE_OP_HIDDEN_FIELDS = ['destination','destinationUnknown','resourceSheetProvided','resourceSheetReason',
   'propertyReceived','phoneReceived','woodhavenPropertyCollected','medsReceived','medsNotReceivedReason',
   'paperworkSigned','phoneCallMade','outpatientOffered','outpatientNoReason','roomVacated','clientsOnUnit','roomCleanedSearched',
-  'bridgeContacted','bridgeNotContactedReason','staffInvolved','staffNone'];
+  'staffInvolved','staffNone'];
 
 function deTodayLocal() {
   const d = new Date();
@@ -13081,11 +13068,11 @@ function deSetUnit(val) {
   document.getElementById('de-outpatient-wrap').style.display = isOP ? 'none' : 'block';
   document.getElementById('de-room-census-card').style.display = isOP ? 'none' : 'block';
 
-  // ASA Bridge/staff involvement is not used for Community OP, but must
+  // ASA staff involvement is not used for Community OP, but must
   // reappear automatically if an ASA discharge is switched back to another unit.
-  const bridgeWrap = document.getElementById('de-bridge-wrap');
-  if (bridgeWrap) {
-    bridgeWrap.style.display = (!isOP && deState.dischargeSubtype === 'asa') ? 'block' : 'none';
+  const asaStaffWrap = document.getElementById('de-asa-staff-wrap');
+  if (asaStaffWrap) {
+    asaStaffWrap.style.display = (!isOP && deState.dischargeSubtype === 'asa') ? 'block' : 'none';
   }
 
   deUpdate2wmVisibility();
@@ -13103,7 +13090,7 @@ function deSetUnit(val) {
       });
     }
 
-    ['de-destination','de-rs-reason','de-meds-reason','de-room','de-census','de-bridge-reason','de-staff-name','de-staff-other','de-op-reason'].forEach(id => {
+    ['de-destination','de-rs-reason','de-meds-reason','de-room','de-census','de-staff-name','de-staff-other','de-op-reason'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = '';
     });
@@ -13116,12 +13103,12 @@ function deSetUnit(val) {
     const staffNameInput = document.getElementById('de-staff-name');
     if (staffNameInput) staffNameInput.disabled = false;
 
-    ['de-bridge-reason-wrap','de-rs-reason-wrap','de-meds-reason-wrap','de-op-reason-wrap'].forEach(id => {
+    ['de-rs-reason-wrap','de-meds-reason-wrap','de-op-reason-wrap'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.style.display = 'none';
     });
 
-    ['de-rs','de-prop','de-phn','de-wp','de-meds','de-pw','de-call','de-clean','de-bridge'].forEach(prefix => {
+    ['de-rs','de-prop','de-phn','de-wp','de-meds','de-pw','de-call','de-clean'].forEach(prefix => {
       ['yes','no','na'].forEach(v => {
         const el = document.getElementById(prefix + '-' + v);
         if (el) el.classList.remove('active');
@@ -13182,14 +13169,6 @@ function deSetYN(field, val, prefix) {
     const el = document.getElementById(prefix + '-' + v);
     if (el) el.classList.toggle('active', v === newVal);
   });
-  if (field === 'bridgeContacted') {
-    document.getElementById('de-bridge-reason-wrap').style.display = newVal === 'no' ? 'block' : 'none';
-    if (newVal !== 'no') {
-      deState.bridgeNotContactedReason = '';
-      const reason = document.getElementById('de-bridge-reason');
-      if (reason) reason.value = '';
-    } else deFocusRevealed('de-bridge-reason');
-  }
   if (field === 'resourceSheetProvided') {
     document.getElementById('de-rs-reason-wrap').style.display = newVal === 'no' ? 'block' : 'none';
     if (newVal !== 'no') {
@@ -13311,7 +13290,7 @@ function deSetEventType(val) {
       const el = document.getElementById('de-sub-' + v);
       if (el) el.classList.remove('active');
     });
-    ['de-subtype-wrap','de-unsuccessful-reason-wrap','de-neutral-reason-wrap','de-transition-calendar-wrap','de-transition-calendar-reason-wrap','de-bridge-wrap','de-admin-staff-wrap'].forEach(id => {
+    ['de-subtype-wrap','de-unsuccessful-reason-wrap','de-neutral-reason-wrap','de-transition-calendar-wrap','de-transition-calendar-reason-wrap','de-asa-staff-wrap','de-admin-staff-wrap'].forEach(id => {
       const el = document.getElementById(id); if (el) el.style.display = 'none';
     });
   }
@@ -13415,13 +13394,11 @@ function deSetDischargeType(val) {
 
   document.getElementById('de-call-wrap').style.display = newVal === 'unsuccessful' ? 'block' : 'none';
   if (newVal !== 'unsuccessful') {
-    document.getElementById('de-bridge-wrap').style.display = 'none';
+    document.getElementById('de-asa-staff-wrap').style.display = 'none';
     document.getElementById('de-admin-staff-wrap').style.display = 'none';
 
     // Clear Unsuccessful-only information when that outcome is no longer selected
     // so hidden values cannot appear in a later generated email.
-    deState.bridgeContacted = '';
-    deState.bridgeNotContactedReason = '';
     deState.staffInvolved = '';
     deState.staffNone = false;
     deState.otherStaffInvolved = '';
@@ -13430,8 +13407,6 @@ function deSetDischargeType(val) {
     deState.detox2wmReason = '';
 
     ['yes','no'].forEach(v => {
-      const bridgeBtn = document.getElementById('de-bridge-' + v);
-      if (bridgeBtn) bridgeBtn.classList.remove('active');
       const callBtn = document.getElementById('de-call-' + v);
       if (callBtn) callBtn.classList.remove('active');
     });
@@ -13439,10 +13414,6 @@ function deSetDischargeType(val) {
       const wmBtn = document.getElementById('de-2wm-' + v);
       if (wmBtn) wmBtn.classList.remove('active');
     });
-    const bridgeReason = document.getElementById('de-bridge-reason');
-    if (bridgeReason) bridgeReason.value = '';
-    const bridgeReasonWrap = document.getElementById('de-bridge-reason-wrap');
-    if (bridgeReasonWrap) bridgeReasonWrap.style.display = 'none';
     const staffName = document.getElementById('de-staff-name');
     if (staffName) staffName.value = '';
     const staffNone = document.getElementById('de-staff-none');
@@ -13543,22 +13514,12 @@ function deSetSubtype(val) {
   // carry into the other while hidden or under a different label.
   if (previousVal !== newVal) {
     deState.unsuccessfulReason = '';
-    deState.bridgeContacted = '';
-    deState.bridgeNotContactedReason = '';
     deState.staffInvolved = '';
     deState.staffNone = false;
     deState.otherStaffInvolved = '';
 
     const reasonInput = document.getElementById('de-unsuccessful-reason');
     if (reasonInput) reasonInput.value = '';
-    ['yes','no'].forEach(v => {
-      const bridgeBtn = document.getElementById('de-bridge-' + v);
-      if (bridgeBtn) bridgeBtn.classList.remove('active');
-    });
-    const bridgeReason = document.getElementById('de-bridge-reason');
-    if (bridgeReason) bridgeReason.value = '';
-    const bridgeReasonWrap = document.getElementById('de-bridge-reason-wrap');
-    if (bridgeReasonWrap) bridgeReasonWrap.style.display = 'none';
     const staffName = document.getElementById('de-staff-name');
     if (staffName) staffName.value = '';
     const staffNone = document.getElementById('de-staff-none');
@@ -13594,7 +13555,7 @@ function deSetSubtype(val) {
     if (warning) warning.style.display = 'none';
   }
   document.getElementById('de-unsuccessful-reason-wrap').style.display = isAsaOrAdmin ? 'block' : 'none';
-  document.getElementById('de-bridge-wrap').style.display = (newVal === 'asa' && deState.unit !== 'Community OP') ? 'block' : 'none';
+  document.getElementById('de-asa-staff-wrap').style.display = (newVal === 'asa' && deState.unit !== 'Community OP') ? 'block' : 'none';
   document.getElementById('de-admin-staff-wrap').style.display = (newVal === 'admin') ? 'block' : 'none';
   if (newVal === 'asa' || newVal === 'admin') deFocusRevealed('de-unsuccessful-reason');
   deRenderOutput();
@@ -13662,31 +13623,13 @@ function deDirectToGenerate(btn) {
   }
 }
 
-function deBridgeStatus() {
-  const s = deState;
-  const isOP = (s.unit === 'Community OP');
-  const bridgeRequired = (!isOP && s.dischargeSubtype === 'asa');
-  const contactedMissing = bridgeRequired && !s.bridgeContacted;
-  const reasonMissing = bridgeRequired && s.bridgeContacted === 'no' && !s.bridgeNotContactedReason;
-  return { bridgeRequired, contactedMissing, reasonMissing, incomplete: contactedMissing || reasonMissing };
-}
-
-function deUpdateBridgeAlert() {
-  const status = deBridgeStatus();
-  deState._bridgeMissing = status.incomplete;
-
-  const bridgeWrap = document.getElementById('de-bridge-required-wrap');
-  if (bridgeWrap) bridgeWrap.classList.toggle('field-error', status.contactedMissing);
-  const reasonWrap = document.getElementById('de-bridge-reason-wrap');
-  if (reasonWrap) reasonWrap.classList.toggle('field-error', status.reasonMissing);
-
+function deUpdateStaffAlert() {
+  const staffRequired = deState.dischargeSubtype === 'asa' && deState.unit !== 'Community OP';
   const staffWrap = document.getElementById('de-staff-required-wrap');
-  if (staffWrap) staffWrap.classList.toggle('field-error', status.bridgeRequired && !deState.staffInvolved && !deState.staffNone);
+  if (staffWrap) staffWrap.classList.toggle('field-error', staffRequired && !deState.staffInvolved && !deState.staffNone);
 
   const adminStaffWrap = document.getElementById('de-admin-staff-wrap');
   if (adminStaffWrap) adminStaffWrap.classList.toggle('field-error', deState.dischargeSubtype === 'admin' && !deState.otherStaffInvolved);
-
-  return status;
 }
 
 
@@ -13737,8 +13680,8 @@ function deUpdateWorkflowVisibility() {
   const outpatient = document.getElementById('de-outpatient-wrap');
   if (outpatient && isHousing) outpatient.style.display = 'none';
 
-  const bridge = document.getElementById('de-bridge-wrap');
-  if (bridge) bridge.style.display = (canContinue && !isOP && s.dischargeSubtype === 'asa') ? 'block' : 'none';
+  const asaStaff = document.getElementById('de-asa-staff-wrap');
+  if (asaStaff) asaStaff.style.display = (canContinue && !isOP && s.dischargeSubtype === 'asa') ? 'block' : 'none';
   const admin = document.getElementById('de-admin-staff-wrap');
   if (admin) admin.style.display = (canContinue && s.dischargeSubtype === 'admin') ? 'block' : 'none';
 }
@@ -13782,8 +13725,6 @@ function deNormalizeDischargeConditionalState() {
   const isAdmin = isUnsuccessful && s.dischargeSubtype === 'admin';
 
   if (!isASA) {
-    s.bridgeContacted = '';
-    s.bridgeNotContactedReason = '';
     s.staffInvolved = '';
     s.staffNone = false;
   }
@@ -13801,7 +13742,6 @@ function deNormalizeDischargeConditionalState() {
     s.neutralSupervisor = '';
   }
 
-  if (s.bridgeContacted !== 'no') s.bridgeNotContactedReason = '';
   if (s.resourceSheetProvided !== 'no') s.resourceSheetReason = '';
   if (s.medsReceived !== 'no') s.medsNotReceivedReason = '';
   if (s.onProbation !== 'yes') s.poNotified = '';
@@ -13826,8 +13766,6 @@ function deNormalizeDischargeConditionalState() {
     s.clientsOnUnit = '';
     s.roomCleanedSearched = '';
     if (isASA) {
-      s.bridgeContacted = '';
-      s.bridgeNotContactedReason = '';
       s.staffInvolved = '';
       s.staffNone = false;
       s.otherStaffInvolved = '';
@@ -13846,7 +13784,6 @@ function deComputeErrors() {
   const s = deState;
   const isOP = (s.unit === 'Community OP');
   const isResUnit = RES_UNITS.includes(s.unit) && s.dischargeType === 'unsuccessful';
-  const bridgeStatus = deBridgeStatus();
   const errors = [];
   if (!s.clientName) errors.push({ label: 'Client full name', id: 'de-client-name' });
   if (!s.dischargeDate) errors.push({ label: 'Date of discharge', id: 'de-discharge-date' });
@@ -13871,11 +13808,9 @@ function deComputeErrors() {
     if (!isOP && s.resourceSheetProvided === 'no' && !s.resourceSheetReason) errors.push({ label: 'Reason resource sheet was not provided', id: 'de-rs-reason-wrap' });
     if (!s.onProbation) errors.push({ label: 'On probation status', id: 'de-prob-yes' });
     if (s.onProbation === 'yes' && !s.poNotified) errors.push({ label: 'Probation officer notified', id: 'de-po-wrap' });
-    return { errors, isOP, isResUnit, bridgeStatus };
+    return { errors, isOP, isResUnit };
   }
-  if (bridgeStatus.contactedMissing) errors.push({ label: 'Bridge contact', id: 'de-bridge-required-wrap', critical: true });
-  if (bridgeStatus.reasonMissing) errors.push({ label: "Bridge — reason not contacted", id: 'de-bridge-reason-wrap', critical: true });
-  if (bridgeStatus.bridgeRequired && !s.staffInvolved && !s.staffNone) errors.push({ label: 'Clinical staff member (or mark none available)', id: 'de-staff-required-wrap', critical: true });
+  if (s.dischargeSubtype === 'asa' && !isOP && !s.staffInvolved && !s.staffNone) errors.push({ label: 'Clinical staff member (or mark none available)', id: 'de-staff-required-wrap', critical: true });
   if (s.dischargeSubtype === 'admin' && !s.otherStaffInvolved) errors.push({ label: 'Staff involved in intervention', id: 'de-admin-staff-wrap', critical: true });
   if (!isOP && !s.destination && !s.destinationUnknown) errors.push({ label: 'Where client is going', id: 'de-destination-wrap' });
   if (!isOP && !s.resourceSheetProvided) errors.push({ label: 'Resource sheet provided', id: 'de-resource-sheet-wrap' });
@@ -13886,7 +13821,7 @@ function deComputeErrors() {
   if (s.detox2wmOffered === 'no' && !s.detox2wmReason) errors.push({ label: 'Reason 2WM was not offered', id: 'de-2wm-reason-wrap' });
   if (!isOP && !s.outpatientOffered) errors.push({ label: 'Outpatient services offered', id: 'de-outpatient-wrap' });
   if (!isOP && s.outpatientOffered === 'no' && !s.outpatientNoReason) errors.push({ label: 'Reason outpatient was not offered', id: 'de-op-reason-wrap' });
-  return { errors, isOP, isResUnit, bridgeStatus };
+  return { errors, isOP, isResUnit };
 }
 
 // dirty: form has changed since the last render/generate call
@@ -13925,7 +13860,7 @@ function deUpdateGenerateBarState(dirty, ready) {
 
 function deRenderOutput() {
   const s = deState;
-  deUpdateBridgeAlert();
+  deUpdateStaffAlert();
 
   const subtypeWrap = document.getElementById('de-subtype-wrap');
   if (subtypeWrap) subtypeWrap.classList.toggle('field-error', !!s.dischargeType && !s.dischargeSubtype);
@@ -13959,7 +13894,7 @@ function deGenerate() {
   const errorList = document.getElementById('de-error-list');
   if (!out || !subjectOut) return;
 
-  deUpdateBridgeAlert();
+  deUpdateStaffAlert();
   const { errors, isOP } = deComputeErrors();
 
   if (errors.length > 0) {
@@ -14082,14 +14017,6 @@ function deGenerate() {
     if (s.neutralReason) circumstanceLines.push(`Reason for Neutral Classification: ${s.neutralReason}`);
     if (s.neutralSupervisor) circumstanceLines.push(`Neutral Approved By: ${s.neutralSupervisor}`);
   }
-  if (!isOP && s.dischargeSubtype === 'asa' && s.bridgeContacted) {
-    if (s.bridgeContacted === 'yes') {
-      circumstanceLines.push('Client Taken to the Bridge After Floor ASA Interventions: Yes');
-    } else {
-      circumstanceLines.push('Client Taken to the Bridge After Floor ASA Interventions: No');
-      if (s.bridgeNotContactedReason) circumstanceLines.push(`Reason Client Was Not Taken to the Bridge: ${s.bridgeNotContactedReason}`);
-    }
-  }
   if (s.dischargeSubtype === 'admin' || (s.dischargeSubtype === 'asa' && !isOP)) {
     if (s.staffInvolved) circumstanceLines.push(`Clinical Staff Member (Owns Remarkable Documentation): ${s.staffInvolved}`);
     else if (s.staffNone) circumstanceLines.push('Clinical Staff Member (Owns Remarkable Documentation): None available.');
@@ -14170,7 +14097,7 @@ function deReset() {
     clientName: '', dischargeDate: deTodayLocal(), departureTime: '', unit: '', eventType: '', housingReason: '', housingStaffInvolved: '', housingClinicalPlan: '', housingClinicalInformed: '', dischargeType: '', dischargeSubtype: '',
     outcomeCompleted1: '', outcomeContinuedTreatment: '', outcomeExternalBarrier: '',
     unsuccessfulReason: '', adminDirectorApproved: '', adminDirectorNoReason: '', neutralReason: '', neutralSupervisor: '', transitionCalendar: '', transitionCalendarOpened: false, transitionCalendarNoReason: '', plannedCalendarConfirmed: '',
-    bridgeContacted: '', bridgeNotContactedReason: '', staffInvolved: '', staffNone: false, otherStaffInvolved: '',
+    staffInvolved: '', staffNone: false, otherStaffInvolved: '',
     destination: '', destinationUnknown: false, resourceSheetProvided: '', resourceSheetReason: '', forwardingInfo: '', forwardingNone: false,
     medsReceived: '', medsNotReceivedReason: '',
     propertyReceived: '', phoneReceived: '', woodhavenPropertyCollected: '', paperworkSigned: '', phoneCallMade: '',
@@ -14180,7 +14107,7 @@ function deReset() {
     roomVacated: '', clientsOnUnit: '', roomCleanedSearched: '',
     additionalInfo: ''
   };
-  ['de-client-name','de-discharge-date','de-departure-time','de-housing-reason','de-housing-staff','de-unsuccessful-reason','de-neutral-supervisor','de-neutral-reason','de-bridge-reason',
+  ['de-client-name','de-discharge-date','de-departure-time','de-housing-reason','de-housing-staff','de-unsuccessful-reason','de-neutral-supervisor','de-neutral-reason',
    'de-staff-name','de-staff-other','de-admin-staff-other','de-destination','de-meds-reason','de-rs-reason','de-room','de-census','de-forwarding','de-additional',
    'de-2wm-reason','de-op-reason'].forEach(id => {
     const el = document.getElementById(id);
@@ -14214,7 +14141,7 @@ function deReset() {
   document.getElementById('de-destination-unknown').checked = false;
   ['successful','unsuccessful','neutral'].forEach(v => { const el = document.getElementById('de-dt-' + v); if (el) el.classList.remove('active'); });
   ['asa','admin'].forEach(v => document.getElementById('de-sub-'+v).classList.remove('active'));
-  ['de-bridge','de-rs','de-wp','de-pw','de-call','de-po','de-clean','de-housing-informed'].forEach(prefix => {
+  ['de-rs','de-wp','de-pw','de-call','de-po','de-clean','de-housing-informed'].forEach(prefix => {
     ['yes','no'].forEach(v => { const el = document.getElementById(prefix + '-' + v); if (el) el.classList.remove('active'); });
   });
   ['de-prob','de-op'].forEach(prefix => {
@@ -14234,14 +14161,13 @@ function deReset() {
   if (deCalendarYesBtn) deCalendarYesBtn.disabled = true;
   const deCalendarOpenHint = document.getElementById('de-calendar-open-hint');
   if (deCalendarOpenHint) deCalendarOpenHint.style.display = 'block';
-  document.getElementById('de-bridge-wrap').style.display = 'none';
+  document.getElementById('de-asa-staff-wrap').style.display = 'none';
   document.getElementById('de-admin-staff-wrap').style.display = 'none';
   ['yes','no'].forEach(v => { const el = document.getElementById('de-admin-director-' + v); if (el) el.classList.remove('active'); });
   const adminDirectorWarning = document.getElementById('de-admin-director-no-warning');
   if (adminDirectorWarning) adminDirectorWarning.style.display = 'none';
   const adminDirectorNoReasonWrap = document.getElementById('de-admin-director-no-reason-wrap');
   if (adminDirectorNoReasonWrap) adminDirectorNoReasonWrap.style.display = 'none';
-  document.getElementById('de-bridge-reason-wrap').style.display = 'none';
   document.getElementById('de-meds-reason-wrap').style.display = 'none';
   document.getElementById('de-rs-reason-wrap').style.display = 'none';
   document.getElementById('de-call-wrap').style.display = 'none';
@@ -14659,13 +14585,6 @@ function fillSampleClient() {
   const deReasonText = 'Marcus reported increasing frustration with the structure of the program and stated he "just needed a break." He packed his belongings and informed staff of his intent to leave despite being encouraged to process these feelings in session.';
   document.getElementById('de-unsuccessful-reason').value = deReasonText;
   deState.unsuccessfulReason = deReasonText;
-
-  document.getElementById('de-bridge-no').classList.add('active');
-  deState.bridgeContacted = 'no';
-  document.getElementById('de-bridge-reason-wrap').style.display = 'block';
-  const deBridgeReasonText = 'After ASA interventions were attempted on the floor, the client declined to go to the Bridge and left the building.';
-  document.getElementById('de-bridge-reason').value = deBridgeReasonText;
-  deState.bridgeNotContactedReason = deBridgeReasonText;
 
   const deStaffText = 'R. Davis, CDCA';
   document.getElementById('de-staff-name').value = deStaffText;
@@ -16993,10 +16912,6 @@ const TUT_TOOL_STEPS = [
     title:'Transition outcome',
     body:'If Leaving Woodhaven Treatment is selected, classify the clinical transition outcome here. Housing Ending — Continuing Treatment with Woodhaven follows a separate workflow and does not use Successful, Unsuccessful, or Administrative Discharge terminology.' },
 
-  { view:'discharge-email', sel:'#de-bridge-wrap', section:'Discharge Email', navigate:'discharge-email',
-    title:'The Bridge contact',
-    body:'When the client left ASA, document whether The Bridge was contacted. If not, explain why and what other intervention was attempted — this shows up as an alert if left blank.' },
-
   { view:'discharge-email', sel:'#de-generate-btn', section:'Discharge Email', navigate:'discharge-email',
     title:'Generate',
     body:'Once the required fields are filled in, click Generate Email. This builds both a subject line and the email body below, formatted for the discharge@woodhavenohio.com inbox.' },
@@ -17753,8 +17668,7 @@ function autosaveApply(snap) {
   if (savedDe.dischargeSubtype === 'admin' && savedDe.adminDirectorApproved) { deState.adminDirectorApproved = ''; deSetAdminDirectorApproval(savedDe.adminDirectorApproved); }
   if (savedDe.housingClinicalPlan) { deState.housingClinicalPlan = ''; deSetHousingPlan(savedDe.housingClinicalPlan); }
   if (savedDe.housingClinicalInformed) { deState.housingClinicalInformed = ''; deSetYN('housingClinicalInformed', savedDe.housingClinicalInformed, 'de-housing-informed'); }
-  if (savedDe.bridgeContacted) { deState.bridgeContacted = ''; deSetYN('bridgeContacted', savedDe.bridgeContacted, 'de-bridge'); }
-  if (savedDe.resourceSheetProvided) { deState.resourceSheetProvided = ''; deSetYN('resourceSheetProvided', savedDe.resourceSheetProvided, 'de-rs'); }
+    if (savedDe.resourceSheetProvided) { deState.resourceSheetProvided = ''; deSetYN('resourceSheetProvided', savedDe.resourceSheetProvided, 'de-rs'); }
   if (savedDe.medsReceived) { deState.medsReceived = ''; deSetYNA('medsReceived', savedDe.medsReceived, 'de-meds'); }
   if (savedDe.propertyReceived) { deState.propertyReceived = ''; deSetYNA('propertyReceived', savedDe.propertyReceived, 'de-prop'); }
   if (savedDe.phoneReceived) { deState.phoneReceived = ''; deSetYNA('phoneReceived', savedDe.phoneReceived, 'de-phn'); }
@@ -17854,7 +17768,6 @@ function autosaveApply(snap) {
       const el = document.getElementById(id);
       if (el && shouldClear) el.value = '';
     };
-    clearDeValue('de-bridge-reason', deState.bridgeContacted !== 'no');
     clearDeValue('de-rs-reason', deState.resourceSheetProvided !== 'no');
     clearDeValue('de-meds-reason', deState.medsReceived !== 'no');
     clearDeValue('de-2wm-reason', deState.detox2wmOffered !== 'no');
@@ -17862,7 +17775,6 @@ function autosaveApply(snap) {
     clearDeValue('de-admin-director-no-reason', deState.adminDirectorApproved !== 'no');
 
     const conditionalWrapStates = [
-      ['de-bridge-reason-wrap', deState.bridgeContacted === 'no'],
       ['de-rs-reason-wrap', deState.resourceSheetProvided === 'no'],
       ['de-meds-reason-wrap', deState.medsReceived === 'no'],
       ['de-2wm-reason-wrap', deState.detox2wmOffered === 'no'],
